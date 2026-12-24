@@ -1,49 +1,136 @@
 ---
-name: product-motion-video
-description: Build a 60-second motion-graphic product/brand video (showreel, promo, launch teaser, explainer) as a single self-contained  animation, optionally exported to MP4. Use whenever the user asks for a motion graphic, product video, showreel, promo reel, animated brand film, or "1 minute video" for a product, company, or idea, even if they don't say "skill". Token-efficient by design.
+name: class-promo-reel-teaser
+description: "Make Facebook/Instagram 9:16 ads for a tuition class from a lesson recording, teacher photo, logo and LMS screenshots: a full-lesson reel that opens with grayscale teaser clips, a short promo reel with an LMS walkthrough, an advice reel, and matching flyers/covers. Use for any class, teacher or institute promo video, teaser, hook intro, reel cover or flyer, including Sinhala ones."
 ---
 
-# Product Motion Video (60s)
+# Class promo reel with teaser clips
 
-## 0. Inputs (ask only for what's missing, one message, max 3 questions)
-- TOPIC: product/idea (required)
-- BRAND: URL or md file (optional) -> extract name, tagline, 3 benefits, colors, tone. One web_fetch max.
-- STYLE REF: optional; infer 3 traits (pace, type, palette) in one line. No deep research.
-If the user left `{placeholders}` unfilled, treat them as empty, state assumptions in one line, and build.
+Proven on the Uva Wisdom "2027 A/L Revision – Combined Maths" campaign.
 
-## 1. Plan (<=15 lines of thinking, no essays)
-Palette (bg, ink, 1 accent, 1 secondary), 1 display font + 1 body font (system/Google Fonts w/ fallback), 8 scenes.
+## 1. Collect first, then ask only what is missing
+- Lesson video, teacher ORIGINAL photo (not a crop from an old poster), logo file, existing poster.
+- Desktop screenshots of the LMS: class list, class page, lesson list with video player.
+- Title, teacher name and qualifications, day/time, website, LMS URL, WhatsApp, Facebook name.
+- Exact timestamps for teaser clips, plus the Sinhala words each one must contain.
+- Ask questions before the first render.
 
-Default 60s structure (seconds):
-1. 0-5 Hook: kinetic type, one bold claim
-2. 5-13 Problem: glitch/tension, counters
-3. 13-21 Reveal: logo/product morph in
-4. 21-31 Feature 1-3: UI cards, icon pops, staggered
-5. 31-41 Proof: animated chart/number count-ups
-6. 41-49 Flow/how-it-works: line-draw path + nodes
-7. 49-56 Montage: fast cuts, 0.4s beats, marquee text
-8. 56-60 CTA: logo, tagline, URL, pulse
+## 2. Owner's rules (learned from revisions)
+- Sinhala copy: only lines the user gave or approved. Never invent one.
+- Never show the fee. Paint it out of screenshots.
+- Show the website once per screen. Do not repeat "uvawisdom.lk" in a button and again in a sentence.
+- No voiceover or music on lesson/advice videos unless asked. Keep the teacher's own voice.
+- Short promo may have light instrumental music. No bells, chimes or decorative pops.
+- No name label over the bottom-left of the video. Remove the recording's own watermark (`delogo`).
+- WhatsApp and Facebook always with icons, in large text.
+- No gimmicks and no section headings such as "Problem solving" / "Advice" unless asked.
+- Version filenames (`_v2`, `_v3`). Change only what was requested; never drop an earlier element (for example a teaser clip) while editing another.
 
-## 2. Build (one .html file, vanilla JS, zero deps, <=18KB)
-Architecture, keep it tiny:
-- 1920x1080 stage scaled to fit via CSS transform; all colors as CSS vars.
-- Master timeline: `scenes=[{t0,t1,build(stage), update(p)}]` with `p` in 0..1 from a single rAF clock `t=(now-start)/1000`. No setTimeout chains.
-- Helpers (write once, reuse): `ease(p)` (cubic/expo/back), `lerp`, `clamp`, `stagger(i,n,p)`, `type(el,text,p)`.
-- Motion vocabulary (use >=6): kinetic typography, mask reveals, stroke-dashoffset line draws, count-ups, parallax layers, staggered cards, shape morph (SVG path via lerped d), glitch (clip-path slices), marquee, camera push-in (scale+translate on stage), screen wipes between scenes.
-- Rules: overlap scene transitions by 0.4s; every element eases (never linear); max 2 simultaneous focal points; hold key text >=1.2s; animate transform/opacity only.
-- Controls: play/pause (space), scrub bar, restart, `?t=SECONDS` seek param, `window.seek(t)` for export.
-- Respect `prefers-reduced-motion` by not autoplaying the flashing glitch scene.
-- Optional audio: WebAudio synthesized hits on scene cuts (off by default, mute toggle). Never external audio.
+## 3. Design system
+- Canvas 1080×1920.
+- Background `linear-gradient(170deg,#132a52,#0b1830 45%,#070f20)`, soft radial blue and orange glows, faint 115° lines.
+- Accent: flame `linear-gradient(90deg,#ff3a1a,#ff7a00 50%,#ffc400)`.
+- Fonts: Montserrat 800/900, Noto Sans Sinhala 800 (npm `@fontsource/...`, embed as data URI). Font stack for mixed text is `S,M` so digits do not fall back to a serif.
+- Header: logo in a dark circle (118px) left, glass pill "2027 A/L REVISION" right.
+- Video frame: flame border, rounded corners.
+- URL: white pill, dark heavy text. Schedule: flame or glass pill.
+- Transition: skewed (-14°) flame panel sweeping left to right, ±0.3 s around the cut.
 
-## 3. Deliver
-- Publish via Artifact tool (publish) as the page; if no Artifact tool, create_file in /mnt/user-data/outputs + present_files.
-- Reply: 2 sentences (what it is, assumptions). No scene-by-scene narration.
+## 4. Full-lesson reel with teaser (main deliverable)
 
-## 4. MP4 export (only if the user asks)
-Playwright headless: for f in 0..1799 call `seek(f/30)`, screenshot 1920x1080 -> frames; `ffmpeg -framerate 30 -i f_%04d.png -c:v libx264 -pix_fmt yuv420p out.mp4`. If ffmpeg/playwright is missing, say so and give the user this recipe instead of retrying.
+### Structure
+1. Teaser clip A (grayscale).
+2. Flame wipe.
+3. Teaser clip B (grayscale).
+4. Flame wipe.
+5. Full lesson in colour.
+6. End card (about 7 s).
 
-## 5. Token discipline
-- Don't read other skills, don't preview-render, don't polish-pass unless asked.
-- Reuse the same card/type layouts across scenes; vary motion, not markup.
-- Write the file in ONE tool call. Edit with small str_replace edits for revisions, never rewrite.
-- Cap research at 1 fetch + 1 search.
+Proven example: A = 299.0 to 305.7, B = 315.0 to 323.0, lesson = whole 560 s file.
+
+### Cutting teaser clips
+- A clip must END after the sentence is complete. Do not trust a rough timestamp alone.
+- Measure the level every 0.1 s around the requested point and cut at the next real pause:
+
+```bash
+ffmpeg -v error -y -ss START -t 4 -i in.mp4 -vn -ac 1 -ar 16000 -f s16le x.raw
+python3 -c "
+import numpy as np
+a=np.fromfile('x.raw',np.int16)/32768.
+for i in range(0,len(a),1600): print(i/16000, 20*np.log10(np.sqrt((a[i:i+1600]**2).mean())+1e-9))"
+```
+- Speech is about -15 to -30 dB; a pause is below -45 dB.
+- When the user quotes words at a time ("cut at 6.30 to keep ...words"), they mean the clip should RUN THAT LONG so the words are included. State the final cut time and say the words were not heard.
+
+### Teaser layout (first frame = cover)
+- y200 "2027 A/L REVISION" flame 900 88px.
+- y300 "COMBINED MATHS" white 90px.
+- y408 teacher name, flame 66px ("Amitha Kumara").
+- Video card x40 y512, 1000×1138, cropped to follow the teacher.
+- `filter: grayscale(1) brightness(.78) contrast(1.16)` (a white shirt blows out otherwise).
+- Slow zoom 1.00 to 1.06 per clip.
+- Schedule in a flame pill over the bottom of the card (y1540).
+- Footer bar y1680: website left, WhatsApp right.
+- All text fully visible at frame 0, with no entrance animation. Save frame 0 as the cover JPG.
+
+### Lesson layout (keep the whole blackboard)
+- Headings: y250 "2027 A/L REVISION" 66px, y350 "COMBINED MATHS", y465 Sinhala name.
+- Full-width 16:9 video 1040×585 at (20,600) inside a flame border.
+- y1230 schedule pill; y1355 "සම්බන්ධ වීමට"; y1430 URL pill; y1582 "වෙත පිවිසෙන්න"; y1665 past-lessons line; y1750 WhatsApp + Facebook bar.
+
+### End card
+Logo, teacher name, qualifications, class title, "REVISION" in flame, "සම්බන්ධ වීමට", URL pill with shine, "වෙත පිවිසෙන්න", pulsing WhatsApp pill, Facebook.
+
+## 5. Advice reel
+Same design as the lesson reel, but zoomed on the teacher: card 1040×840 at (20,550), source crop 891×720 that follows him. Bottom block moves down (schedule y1410, URL pill y1566, contacts y1796). Skip the teaser if its clips would repeat within the first half minute.
+
+## 6. Short promo with LMS walkthrough (30 to 50 s, use this one for paid boosting)
+100 BPM grid (beat 0.6 s, bar 2.4 s):
+1. Hero, 4.8 s: cutout photo; "2027 A/L REVISION" LARGE (66px); COMBINED / MATHS; name.
+2. Class day, 4.8 s: week strip with Tuesday lit, big "6.30".
+3. LMS on a laptop, about 8 s: URL types `lms.uvawisdom.lk` → class card click → month "VIEW" click → recording click. Cursor clicks on beats, camera zooms toward each target, then feature chips (Class Link, Tute, Marking Scheme, Recording).
+4. One continuous class clip (about 24 s): plays inside the LMS player, then grows out of it to 1000×1330, with the teacher's voice.
+5. End card, 7.2 s.
+
+Page is one HTML file with a pure `render(t)`, filmed frame by frame with Playwright into ffmpeg.
+
+Music when wanted: `pretty_midi` + `fluidsynth` + FluidR3 (guitar picking, soft piano, bass, light drums, A–E–F#m–D). Duck to 15% under the voice. Effects: soft whoosh on transitions and quiet click taps only.
+
+## 7. Teacher cutout (no white edges)
+1. Crop off any banner or watermark at the bottom of the original photo.
+2. `rembg` with `isnet-general-use`; keep the largest connected component.
+3. Erode the alpha 4px; repaint edge pixels with the nearest interior colour (`scipy.ndimage.distance_transform_edt`).
+4. Erode 2px more, darken skin-tone rim pixels slightly, blur the alpha 0.9px.
+5. Preview on a solid dark colour and zoom in before using. Fade the bottom with a CSS mask.
+
+## 8. Following the teacher
+Per frame, in rows 300–592 of a 1280×720 source, find columns where `R>110 and R>0.95*G` (skin, shirt, trousers against a green board). Take the weighted centre, smooth with a Hanning window (31–51 frames), clamp the crop. Draw the crop box on 16 sample frames and check it before rendering.
+
+## 9. Flyers and covers
+- Two sizes: 1080×1920 (reel cover) and 1080×1350 (post / WhatsApp).
+- Order: logo + "ONLINE CLASS", title, cutout photo, LARGE Sinhala name (about 108px), SMALL qualifications (about 23px), flame schedule pill, "සම්බන්ධ වීමට", one white pill holding "uvawisdom.lk" (66px) + small "වෙත පිවිසෙන්න" (36px) on ONE line, "පසුගිය පාඩම් වෙත ද පිවිසිය හැකිය" on its own line, WhatsApp + Facebook bar.
+- Leave clear space (about 25–40px) above and below the two Sinhala lines. Shrink the photo to make room.
+- Offer a short caption using the same approved lines.
+
+## 10. Rendering speed (single CPU, 300 s limit per command)
+- Static layouts: screenshot once, overlay with ffmpeg. Cache the still image (`loop=-1:1,setpts=N/25/TB`), do not use `-loop 1` with extra overlay inputs; it is several times slower.
+- Render long lessons in blocks of about 150 s, same codec settings (`libx264 -preset superfast -crf 23`, 25 fps), then concat with `-c copy`.
+- Following crop in ffmpeg: `sendcmd` file that sets `crop x` per frame.
+- When only the teaser changes, re-render the teaser and reuse the lesson blocks and audio.
+
+## 11. Audio
+Each voice segment: `loudnorm=I=-14:TP=-1.5`, short fades (in 0.05 s; out only inside the pause), `aformat` 48 kHz stereo, `concat`. Final `alimiter=limit=0.84:level=false`, AAC 160–192k.
+
+## 12. Check and deliver
+- Look at a frame strip: first frame, each cut, middle, end card. Check overlaps and line spacing.
+- Check duration and size.
+- Say plainly that audio was not listened to, give the cut times, and ask the user to play the first seconds.
+- Remind them to check that Facebook's buttons do not cover the bottom contacts.
+
+## This class (defaults, confirm they are still current)
+- 2027 AL Combined Maths Revision, අමිත කුමාර / Amitha Kumara
+- සෑම අඟහරුවාදා දිනකම සවස 6.30 සිට
+- uvawisdom.lk · LMS: lms.uvawisdom.lk
+- සම්බන්ධ වීමට uvawisdom.lk වෙත පිවිසෙන්න.
+- පසුගිය පාඩම් වෙත ද පිවිසිය හැකිය.
+- WhatsApp 0776382869 · Facebook "Amitha Kumara"
+- විද්‍යාවේදී (ගෞරව) පේරාදෙණිය වි.වි / පශ්චාත් උපාධි අධ්‍යාපන ඩිප්ලෝමා විවෘත වි.වි
